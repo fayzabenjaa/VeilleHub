@@ -1,3 +1,12 @@
+<?php
+require_once '../config/database.php';
+
+$requete = $pdo->query("select s.titre, s.categorie, s.difficulte, f.nom
+from sujets as s
+inner join formateurs as f on f.id = s.formateur_id;");
+
+$sujets = $requete->fetchAll();
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -48,11 +57,12 @@
             </tr>
         </thead>
         <tbody>
+            <?php foreach ($sujets as $sujet) :?>
             <tr>
-                <td>Docker pour les débutants</td>
-                <td><span class="badge">Outils</span></td>
-                <td><span class="badge badge-green">Facile</span></td>
-                <td>Karim Alaoui</td>
+                <td><?= htmlspecialchars($sujet['titre']) ?></td>
+                <td><span class="badge"><?= htmlspecialchars($sujet['categorie'])?></span></td>
+                <td><span class="badge badge-green"><?= htmlspecialchars($sujet['difficulte'])?></span></td>
+                <td><?= htmlspecialchars($sujet['nom'])?></td>
                 <td class="actions">
                     <a class="btn btn-light btn-sm" href="../sujets/edit.html?id=1">Modifier</a>
                     <form method="post" action="#">
@@ -61,6 +71,7 @@
                     </form>
                 </td>
             </tr>
+            <?php endforeach; ?>
             <tr>
                 <td>Les jointures SQL</td>
                 <td><span class="badge">Base de données</span></td>
