@@ -1,3 +1,29 @@
+<?php
+require_once '../config/database.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $nom = $_POST['nom'];
+    $prenom = $_POST['prenom'];
+    $email = $_POST['email'];
+    $classe = $_POST['classe'];
+
+    $requete = $pdo->prepare("
+    INSERT INTO apprenants (nom_prenom, nom, prenom, email, classe)
+    VALUES ( :nom_prenom, :nom, :prenom, :email, :classe)");
+
+    $requete->execute([
+    'nom_prenom' => $nom && $prenom,
+    ':nom' => $nom,
+    ':prenom' => $prenom,
+    ':email' => $email,
+    ':classe' => $classe
+    ]);
+
+    header('Location: index.php');
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -10,12 +36,12 @@
 <!-- Barre de navigation -->
 <header class="topbar">
     <div class="topbar-inner">
-        <a class="brand" href="../index.html">Veille<span>Hub</span></a>
+        <a class="brand" href="../index.php">Veille<span>Hub</span></a>
         <nav class="nav">
-            <a href="../index.html">Statistiques</a>
-            <a href="../sujets/index.html">Sujets</a>
-            <a href="../apprenants/index.html">Apprenants</a>
-            <a href="../presentations/index.html">Présentations</a>
+            <a href="../index.php">Statistiques</a>
+            <a href="../sujets/index.php">Sujets</a>
+            <a href="../apprenants/index.php">Apprenants</a>
+            <a href="../presentations/index.php">Présentations</a>
         </nav>
     </div>
 </header>
@@ -26,7 +52,7 @@
         <h1>Ajouter un apprenant</h1>
         <p class="subtitle">Inscrire un apprenant dans VeilleHub.</p>
     </div>
-    <a class="btn btn-light" href="../apprenants/index.html">← Retour à la liste</a>
+    <a class="btn btn-light" href="../apprenants/index.php">← Retour à la liste</a>
 </div>
 
 <!-- Message d'erreur -->

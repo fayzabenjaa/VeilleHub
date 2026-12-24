@@ -35,7 +35,7 @@ $presentations = $requete->fetchAll();
         <h1>Présentations</h1>
         <p class="subtitle">Qui présente quelle veille, quand, et avec quelle note.</p>
     </div>
-    <a class="btn" href="../presentations/create.html">+ Planifier une présentation</a>
+    <a class="btn" href="./create.html">+ Planifier une présentation</a>
 </div>
 
 <!-- Message de succès -->
