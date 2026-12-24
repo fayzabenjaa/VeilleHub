@@ -9,6 +9,26 @@ $requete = $pdo->query('select * from sujets;');
 
 $sujets = $requete->fetchAll();
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $apprenant_id = $_POST['apprenant_id'];
+    $sujet_id = $_POST['sujet_id'];
+    $date_presentation = $_POST['date_presentation'];
+
+    $requete = $pdo->prepare("
+    INSERT INTO presentations (apprenant_id, sujet_id, date_presentation)
+    VALUES (:apprenant_id, :sujet_id, :date_presentation)");
+
+    $requete->execute([
+    ':apprenant_id' => $apprenant_id,
+    ':sujet_id' => $sujet_id,
+    ':date_presentation' => $date_presentation
+    ]);
+
+    header('Location: index.php');
+exit;
+
+
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -58,7 +78,7 @@ $sujets = $requete->fetchAll();
                 <select id="apprenant_id" name="apprenant_id">
                     <option value="">— Choisir un apprenant —</option>
                     <?php foreach ($apprenants as $apprenant) : ?>
-                        <option><?= htmlspecialchars($apprenant['nom_prenom']) ?></option>
+                        <option value="<?= $apprenant['id'] ?>"> <?= htmlspecialchars($apprenant['nom_prenom']) ?> </option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -67,14 +87,14 @@ $sujets = $requete->fetchAll();
                 <select id="sujet_id" name="sujet_id">
                     <option value="">— Choisir un sujet —</option>
                     <?php foreach ($sujets as $sujet) : ?>
-                        <option><?= htmlspecialchars($sujet['titre']) ?></option>
+                        <option value="<?= $sujet['id'] ?>">  <?= htmlspecialchars($sujet['titre']) ?> </option>
                     <?php endforeach; ?>
                 </select>
             </div>
         </div>
 
         <div>
-            <label for="date_presentation">Date de la présentation</label>
+            <label for="date_presentation" >Date de la présentation</label>
             <input type="date" id="date_presentation" name="date_presentation" value="">
         </div>
 

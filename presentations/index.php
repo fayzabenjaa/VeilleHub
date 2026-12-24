@@ -69,7 +69,12 @@ $presentations = $requete->fetchAll();
                         </span>
                     <?php endif; ?>
                 </td>
-                <td class="empty"><?= htmlspecialchars($presentation['feedback']) ?></td>
+                <?php if ($presentation['note'] === NULL) : ?>
+                        <td class="empty">____</td>
+                    <?php else : ?>
+                        <td class="empty"><?= htmlspecialchars($presentation['feedback']) ?></td>
+                    <?php endif; ?>
+                
                 <td class="actions">
                     <a class="btn btn-light btn-sm" href="../presentations/edit.html?id=2">Noter</a>
                     <form method="post" action="#">
