@@ -1,3 +1,15 @@
+<?php
+require_once '../config/database.php';
+
+$requete = $pdo->query('select * from apprenants;');
+
+$apprenants = $requete->fetchAll();
+
+$requete = $pdo->query('select * from sujets;');
+
+$sujets = $requete->fetchAll();
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -45,16 +57,18 @@
                 <label for="apprenant_id">Apprenant</label>
                 <select id="apprenant_id" name="apprenant_id">
                     <option value="">— Choisir un apprenant —</option>
-                    <option value="1">Salma Idrissi</option>
-                    <option value="2">Yassine Amrani</option>
+                    <?php foreach ($apprenants as $apprenant) : ?>
+                        <option><?= htmlspecialchars($apprenant['nom_prenom']) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <div>
                 <label for="sujet_id">Sujet</label>
                 <select id="sujet_id" name="sujet_id">
                     <option value="">— Choisir un sujet —</option>
-                    <option value="1">Docker pour les débutants</option>
-                    <option value="2">Les jointures SQL</option>
+                    <?php foreach ($sujets as $sujet) : ?>
+                        <option><?= htmlspecialchars($sujet['titre']) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
         </div>
