@@ -36,5 +36,5 @@ CREATE TABLE presentations (
     note DECIMAL(4,2) NULL CHECK (note >= 0 AND note <= 20),
     feedback TEXT,
     FOREIGN KEY (apprenant_id) REFERENCES apprenants(id),
-    FOREIGN KEY (sujet_id) REFERENCES sujets(id)
+    FOREIGN KEY (sujet_id) REFERENCES sujets(id) ON DELETE RESTRICT
 );

@@ -47,7 +47,10 @@ $sujets = $requete->fetchAll();
 ?>
 
 <!-- Message d'erreur -->
-<!-- <div class="alert alert-error">Ce sujet a déjà été présenté : il ne peut pas être supprimé.</div> -->
+<?php if(isset($_GET['error']) && $_GET['error'] === 'presented'){
+    echo '<div class="alert alert-error">Ce sujet a déjà été présenté : il ne peut pas être supprimé.</div>';
+}
+?>
 
 <!-- Tableau des sujets -->
 <section class="card table-wrap">
