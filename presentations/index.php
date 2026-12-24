@@ -1,3 +1,12 @@
+<?php
+require_once '../config/database.php';
+
+$requete = $pdo->query("select p.id, p.date_presentation, a.nom_prenom, s.titre, p.note, p.feedback from presentations as p 
+left join apprenants as a on a.id = p.apprenant_id 
+left join sujets as s on s.id = p.sujet_id;");
+
+$presentations = $requete->fetchAll();
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,7 +39,7 @@
 </div>
 
 <!-- Message de succès -->
-<div class="alert alert-success">La présentation a bien été enregistrée.</div>
+<!-- <div class="alert alert-success">La présentation a bien été enregistrée.</div> -->
 
 <!-- Tableau des présentations -->
 <section class="card table-wrap">
@@ -46,26 +55,21 @@
             </tr>
         </thead>
         <tbody>
+            <?php foreach ($presentations as $presentation) :?>
             <tr>
-                <td>15/12/2026</td>
-                <td>Salma Idrissi</td>
-                <td>Docker pour les débutants</td>
-                <td><span class="badge badge-green">17 / 20</span></td>
-                <td>Démo claire, très bonne gestion du temps.</td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../presentations/edit.html?id=1">Noter</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="1">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
+                <td><?= htmlspecialchars($presentation['date_presentation']) ?></td>
+                <td><?= htmlspecialchars($presentation['nom_prenom']) ?></td>
+                <td><?= htmlspecialchars($presentation['titre']) ?></td>
+                <td>
+                    <?php if ($presentation['note'] === NULL) : ?>
+                        <span class="badge badge-amber">Pas encore notée</span>
+                    <?php else : ?>
+                        <span class="badge badge-success">
+                            <?= htmlspecialchars($presentation['note']) ?>
+                        </span>
+                    <?php endif; ?>
                 </td>
-            </tr>
-            <tr>
-                <td>22/12/2026</td>
-                <td>Yassine Amrani</td>
-                <td>Les jointures SQL</td>
-                <td><span class="badge badge-amber">Pas encore notée</span></td>
-                <td class="empty">—</td>
+                <td class="empty"><?= htmlspecialchars($presentation['feedback']) ?></td>
                 <td class="actions">
                     <a class="btn btn-light btn-sm" href="../presentations/edit.html?id=2">Noter</a>
                     <form method="post" action="#">
@@ -74,6 +78,9 @@
                     </form>
                 </td>
             </tr>
+
+            <?php endforeach; ?>
+            
         </tbody>
     </table>
 </section>
