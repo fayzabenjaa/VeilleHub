@@ -4,6 +4,8 @@ require_once '../config/database.php';
 
 $id = (int) $_GET['id'];
 
+$success = false;
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $titre = $_POST['titre'];
@@ -25,7 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id
     ]);
 
-    header('Location: index.php');
+    $success = true;
+
+    header('Location: index.php?success=1');
     exit;
 }
 

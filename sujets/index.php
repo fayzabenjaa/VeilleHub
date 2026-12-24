@@ -6,6 +6,8 @@ from sujets as s
 inner join formateurs as f on f.id = s.formateur_id;");
 
 $sujets = $requete->fetchAll();
+
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -39,7 +41,10 @@ $sujets = $requete->fetchAll();
 </div>
 
 <!-- Message de succès -->
-<!-- <div class="alert alert-success">Le sujet a bien été enregistré.</div> -->
+<?php if(isset($_GET['success'])){
+    echo '<div class="alert alert-success">Le sujet a bien été enregistré.</div>';
+}
+?>
 
 <!-- Message d'erreur -->
 <!-- <div class="alert alert-error">Ce sujet a déjà été présenté : il ne peut pas être supprimé.</div> -->
