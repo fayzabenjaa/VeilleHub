@@ -1,3 +1,47 @@
+
+<?php
+require_once '../config/database.php';
+
+$id = (int) $_GET['id'];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $titre = $_POST['titre'];
+    $categorie = $_POST['categorie'];
+    $difficulte = $_POST['difficulte'];
+    $formateur_id = $_POST['formateur_id'];
+
+    $requete = $pdo->prepare(
+        "UPDATE sujets
+         SET titre = ?, categorie = ?, difficulte = ?, formateur_id = ?
+         WHERE id = ?"
+    );
+
+    $requete->execute([
+        $titre,
+        $categorie,
+        $difficulte,
+        $formateur_id,
+        $id
+    ]);
+
+    header('Location: index.php');
+    exit;
+}
+
+
+$requete = $pdo->prepare("SELECT * FROM sujets WHERE id = ?");
+$requete->execute([$id]);
+$sujet = $requete->fetch();
+
+if (!$sujet) {
+    exit('Sujet introuvable');
+}
+
+$requete = $pdo->query("SELECT * FROM formateurs");
+$formateurs = $requete->fetchAll();
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -44,26 +88,25 @@
 
         <div>
             <label for="titre">Titre</label>
-            <input type="text" id="titre" name="titre" value="Docker pour les débutants">
-        </div>
+            <input type="text" id="titre" name="titre" value="<?= htmlspecialchars($sujet['titre']) ?>"></div>
 
         <div class="form-row">
             <div>
                 <label for="categorie">Catégorie</label>
                 <select id="categorie" name="categorie">
-                    <option value="front">Frontend</option>
-                    <option value="back">Backend</option>
-                    <option value="bdd">Base de données</option>
-                    <option value="outils" selected>Outils</option>
-                    <option value="soft_skills">Soft skills</option>
+                    <option value="front" <?= $sujet['categorie'] === 'front' ? 'selected' : '' ?>>Frontend</option>
+                    <option value="back" <?= $sujet['categorie'] === 'back' ? 'selected' : '' ?>>Backend</option>
+                    <option value="bdd" <?= $sujet['categorie'] === 'bdd' ? 'selected' : '' ?>>Base de données</option>
+                    <option value="outils" <?= $sujet['categorie'] === 'outils' ? 'selected' : '' ?>>Outils</option>
+                    <option value="soft_skills" <?= $sujet['categorie'] === 'soft_skills' ? 'selected' : '' ?>>Soft skills</option>
                 </select>
             </div>
             <div>
                 <label for="difficulte">Difficulté</label>
                 <select id="difficulte" name="difficulte">
-                    <option value="1" selected>1 · Facile</option>
-                    <option value="2">2 · Moyen</option>
-                    <option value="3">3 · Difficile</option>
+                    <option value="1" <?= $sujet['difficulte'] == 1 ? 'selected' : '' ?>>1 · Facile</option>
+                    <option value="2" <?= $sujet['difficulte'] == 2 ? 'selected' : '' ?>>2 · Moyen</option>
+                    <option value="3" <?= $sujet['difficulte'] === 3 ? 'selected' : '' ?>>3 · Difficile</option>
                 </select>
             </div>
         </div>
@@ -71,8 +114,11 @@
         <div>
             <label for="formateur_id">Proposé par</label>
             <select id="formateur_id" name="formateur_id">
-                <option value="1" selected>Karim Alaoui</option>
-                <option value="2">Nadia Chraibi</option>
+                <?php foreach ($formateurs as $formateur): ?>
+                    <option value="<?= $formateur['id'] ?>"<?= $sujet['formateur_id'] == $formateur['id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($formateur['nom']) ?>
+                    </option>
+                <?php endforeach; ?>
             </select>
         </div>
 
