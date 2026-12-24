@@ -13,17 +13,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: index.php?error=presented');
         exit;
     }else{
-
-
      $requete = $pdo->prepare("DELETE FROM sujets WHERE id = ?");
     $requete->execute([$id]);
 
-  
-
-    header('Location: index.php');
-    exit;
-
     
+    exit;
     }
 
 

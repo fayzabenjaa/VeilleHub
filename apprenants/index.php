@@ -60,7 +60,7 @@ $apprenants = $requete->fetchAll();
                 <td><span class="badge"><?= htmlspecialchars($apprenant['classe']) ?></span></td>
                 <td class="actions">
                     <a class="btn btn-light btn-sm" href="edit.php?id=<?= $apprenant['id'] ?>">Modifier</a>
-                    <form method="post" action="#">
+                    <form method="post" action="delete.php">
                         <input type="hidden" name="id" value="<?= $apprenant['id'] ?>">
                         <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
                     </form>
