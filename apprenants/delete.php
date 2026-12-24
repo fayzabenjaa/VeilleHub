@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
      $requete = $pdo->prepare("DELETE FROM apprenants WHERE id = ?");
     $requete->execute([$id]);
 
-    
+    header('Location: index.php');
     exit;
     }
 
