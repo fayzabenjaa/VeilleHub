@@ -1,3 +1,38 @@
+<?php
+require_once '../config/database.php';
+
+$requete = $pdo->query("SELECT * FROM formateurs");
+$formateurs = $requete->fetchAll();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $titre = $_POST['titre'];
+    $categorie = $_POST['categorie'];
+    $difficulte = $_POST['difficulte'];
+    $formateur_id = $_POST['formateur_id'];
+    $description = $_POST['description'];
+
+    $requete = $pdo->prepare("
+    INSERT INTO sujets (titre, categorie, difficulte, formateur_id, description)
+    VALUES (:titre, :categorie, :difficulte, :formateur_id, :description)");
+
+    $requete->execute([
+    ':titre' => $titre,
+    ':categorie' => $categorie,
+    ':difficulte' => $difficulte,
+    ':formateur_id' => $formateur_id,
+    ':description' => $description
+    ]);
+
+
+    header('Location: index.php?success=1');
+    exit;
+}
+
+
+
+
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -72,8 +107,11 @@
             <label for="formateur_id">Proposé par</label>
             <select id="formateur_id" name="formateur_id">
                 <option value="">— Choisir un formateur —</option>
-                <option value="1">Karim Alaoui</option>
-                <option value="2">Nadia Chraibi</option>
+                <?php foreach ($formateurs as $formateur) : ?>
+                    <option value="<?= $formateur['id'] ?>">
+                        <?= htmlspecialchars($formateur['nom']) ?>
+                    </option> 
+                <?php endforeach; ?>
             </select>
         </div>
 
