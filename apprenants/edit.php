@@ -1,3 +1,41 @@
+<?php
+require_once '../config/database.php';
+
+$id = (int) $_GET['id'];
+
+$requete = $pdo->prepare("SELECT * FROM apprenants WHERE id = ?");
+$requete->execute([$id]);
+
+$apprenants = $requete->fetch();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $nom = $_POST['nom'];
+    $prenom = $_POST['prenom'];
+    $email = $_POST['email'];
+    $classe = $_POST['classe'];
+
+    $requete = $pdo->prepare("
+    UPDATE apprenants
+        SET nom = :nom,
+            prenom = :prenom,
+            email = :email,
+            classe = :classe
+        WHERE id = :id
+    ");
+
+    $requete->execute([
+    'nom' => $nom,
+    'prenom' => $prenom,
+    'email' => $email,
+    'classe' => $classe,
+    'id' => $id
+    ]);
+
+    header('Location: index.php');
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -37,22 +75,22 @@
         <div class="form-row">
             <div>
                 <label for="nom">Nom</label>
-                <input type="text" id="nom" name="nom" value="Idrissi">
+                <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($apprenants['nom']) ?>">
             </div>
             <div>
                 <label for="prenom">Prénom</label>
-                <input type="text" id="prenom" name="prenom" value="Salma">
+                <input type="text" id="prenom" name="prenom" value="<?= htmlspecialchars($apprenants['prenom']) ?>">
             </div>
         </div>
 
         <div>
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="salma.idrissi@example.com">
+            <input type="email" id="email" name="email" value="<?= htmlspecialchars($apprenants['email']) ?>">
         </div>
 
         <div>
             <label for="classe">Classe</label>
-            <input type="text" id="classe" name="classe" value="A1">
+            <input type="text" id="classe" name="classe" value="<?= htmlspecialchars($apprenants['classe']) ?>">
         </div>
 
         <div class="form-actions">
