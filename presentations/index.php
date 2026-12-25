@@ -76,7 +76,7 @@ $presentations = $requete->fetchAll();
                     <?php endif; ?>
                 
                 <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../presentations/edit.html?id=2">Noter</a>
+                    <a class="btn btn-light btn-sm" href="../presentations/edit.php?id=<?= $presentation['id'] ?>">Noter</a>
                     <form method="post" action="delete.php">
                         <input type="hidden" name="id" value="<?= $presentation['id'] ?>">
                         <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>

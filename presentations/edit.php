@@ -1,3 +1,48 @@
+<?php
+
+require_once '../config/database.php';
+
+$id = (int) $_GET['id'];
+
+$requete = $pdo->prepare("SELECT * FROM presentations WHERE id = ?");
+$requete->execute([$id]);
+
+$presentations = $requete->fetch();
+
+$sujetid = (int) $presentations['sujet_id'];
+$requete = $pdo->prepare("select * from sujets where id = ?");
+$requete->execute([$sujetid]);
+$sujets = $requete->fetch();
+
+$apprenantid = (int) $presentations['apprenant_id'];
+$requete = $pdo->prepare("select * from apprenants where id = ?");
+$requete->execute([$apprenantid]);
+$apprenants = $requete->fetch();
+
+
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $note = $_POST['note'];
+    $feedback = $_POST['feedback'];
+
+    $requete = $pdo->prepare("
+    UPDATE presentations
+        SET note = :note,
+            feedback = :feedback
+        WHERE id = :id
+    ");
+
+    $requete->execute([
+    'note' => $note,
+    'feedback' => $feedback,
+    'id' => $id
+    ]);
+
+    header('Location: index.php');
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -45,11 +90,11 @@
         <div class="form-row">
             <div>
                 <label>Apprenant</label>
-                <div class="readonly">Yassine Amrani</div>
+                <div class="readonly"><?= htmlspecialchars($apprenants['nom_prenom']) ?></div>
             </div>
             <div>
                 <label>Sujet</label>
-                <div class="readonly">Les jointures SQL</div>
+                <div class="readonly"><?= htmlspecialchars($sujets['titre']) ?></div>
             </div>
         </div>
 
