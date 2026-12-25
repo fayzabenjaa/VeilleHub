@@ -17,6 +17,9 @@ $note_avg = (int) $requete->fetchColumn();
 $requete = $pdo->query('select categorie, count(*) as nb_categorie from sujets as s group by categorie');
 $categories = $requete->fetchAll();
 
+$requete = $pdo->query('select a.nom_prenom, p.note from apprenants as a left join presentations as p on a.id = p.apprenant_id order by note desc limit 3');
+$tob_apprenants = $requete->fetchAll();
+
 ?>
 
 <!DOCTYPE html>
@@ -83,9 +86,9 @@ $categories = $requete->fetchAll();
     <section class="card">
         <h2>Top 3 des apprenants</h2>
         <ul class="list">
-            <li><span>1. Salma Idrissi</span><strong>17.5</strong></li>
-            <li><span>2. Yassine Amrani</span><strong>16.0</strong></li>
-            <li><span>3. Hiba Ouali</span><strong>15.5</strong></li>
+            <?php foreach($tob_apprenants as $tob_apprenant) : ?>
+                <li><span><?= htmlspecialchars($tob_apprenant['nom_prenom']) ?></span><strong><?= htmlspecialchars($tob_apprenant['note']) ?></strong></li>
+            <?php endforeach; ?>
         </ul>
     </section>
 
