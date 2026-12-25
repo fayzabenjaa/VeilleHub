@@ -2,6 +2,7 @@
 require_once '../config/database.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    var_dump($_POST['nom']);
 
     $nom = $_POST['nom'];
     $prenom = $_POST['prenom'];
@@ -11,9 +12,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $requete = $pdo->prepare("
     INSERT INTO apprenants (nom_prenom, nom, prenom, email, classe)
     VALUES ( :nom_prenom, :nom, :prenom, :email, :classe)");
+    $nom_prenom = $nom . " " . $prenom;
 
     $requete->execute([
-    'nom_prenom' => $nom && $prenom,
+    ':nom_prenom' => $nom_prenom,
     ':nom' => $nom,
     ':prenom' => $prenom,
     ':email' => $email,

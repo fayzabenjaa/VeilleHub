@@ -2,9 +2,21 @@
 <?php
 require_once 'config/database.php';
 
-$requete = $pdo->query('SELECT * FROM sujets');
+$requete = $pdo->query('select count(*) from sujets');
+$sujets_count = (int) $requete->fetchColumn();
 
-$sujets = $requete->fetchAll();
+$requete= $pdo->query('select count(*) from apprenants');
+$apprenants_count = (int) $requete->fetchColumn();
+
+$requete= $pdo->query('select count(*) from presentations');
+$presentations_count = (int) $requete->fetchColumn();
+
+$requete = $pdo->query('select avg(note) from presentations');
+$note_avg = (int) $requete->fetchColumn();
+
+$requete = $pdo->query('select categorie, count(*) as nb_categorie from sujets as s group by categorie');
+$categories = $requete->fetchAll();
+
 ?>
 
 <!DOCTYPE html>
@@ -40,19 +52,19 @@ $sujets = $requete->fetchAll();
 <!-- Chiffres clés -->
 <section class="kpis">
     <div class="kpi">
-        <div class="kpi-value">18</div>
+        <div class="kpi-value"><?= htmlspecialchars($apprenants_count) ?></div>
         <div class="kpi-label">Apprenants</div>
     </div>
     <div class="kpi">
-        <div class="kpi-value">12</div>
+        <div class="kpi-value"> <?= htmlspecialchars($sujets_count) ?></div>
         <div class="kpi-label">Sujets de veille</div>
     </div>
     <div class="kpi">
-        <div class="kpi-value">25</div>
+        <div class="kpi-value"><?= htmlspecialchars($presentations_count) ?></div>
         <div class="kpi-label">Présentations</div>
     </div>
     <div class="kpi">
-        <div class="kpi-value">14.3</div>
+        <div class="kpi-value"><?= htmlspecialchars($note_avg) ?></div>
         <div class="kpi-label">Note moyenne / 20</div>
     </div>
 </section>
@@ -80,10 +92,9 @@ $sujets = $requete->fetchAll();
     <section class="card">
         <h2>Présentations par catégorie</h2>
         <ul class="list">
-            <li><span>Backend</span><strong>9</strong></li>
-            <li><span>Base de données</span><strong>7</strong></li>
-            <li><span>Outils</span><strong>5</strong></li>
-            <li><span>Frontend</span><strong>4</strong></li>
+            <?php foreach ($categories as $categorie) : ?>
+                <li><span><?= htmlspecialchars($categorie['categorie']) ?></span><strong><?= htmlspecialchars($categorie['nb_categorie']) ?></strong></li>
+            <?php endforeach; ?>
         </ul>
     </section>
 

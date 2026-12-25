@@ -18,6 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     INSERT INTO presentations (apprenant_id, sujet_id, date_presentation)
     VALUES (:apprenant_id, :sujet_id, :date_presentation)");
 
+    
+
     $requete->execute([
     ':apprenant_id' => $apprenant_id,
     ':sujet_id' => $sujet_id,
