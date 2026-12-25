@@ -1,15 +1,22 @@
 <?php
 require_once '../config/database.php';
 
+$nombreApprenants = 0;
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    var_dump($_POST['nom']);
+    
 
     $nom = $_POST['nom'];
     $prenom = $_POST['prenom'];
     $email = $_POST['email'];
     $classe = $_POST['classe'];
 
-    $requete = $pdo->prepare("
+    $requete = $pdo->prepare('SELECT COUNT(*) FROM apprenants WHERE email = ?');
+    $requete->execute([$email]);
+    $nombreApprenants = (int) $requete->fetchColumn();
+    
+    if($nombreApprenants == 0) {
+        $requete = $pdo->prepare("
     INSERT INTO apprenants (nom_prenom, nom, prenom, email, classe)
     VALUES ( :nom_prenom, :nom, :prenom, :email, :classe)");
     $nom_prenom = $nom . " " . $prenom;
@@ -24,6 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     header('Location: index.php');
     exit;
+    }
+    
 }
 ?>
 <!DOCTYPE html>
@@ -58,12 +67,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <!-- Message d'erreur -->
-<div class="alert alert-error">
+ <?php if ($nombreApprenants > 0){
+    echo '<div class="alert alert-error">
+    Merci de corriger les erreurs suivantes :
+    <ul>
+        <li>L adresse email n est pas valide.</li>
+    </ul>
+</div>';
+}
+?>
+<!-- <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
         <li>L'adresse email n'est pas valide.</li>
     </ul>
-</div>
+</div> -->
 
 <!-- Formulaire -->
 <section class="card">
@@ -71,22 +89,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="form-row">
             <div>
                 <label for="nom">Nom</label>
-                <input type="text" id="nom" name="nom" value="">
+                <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($_POST['nom'] ?? '') ?>">
             </div>
             <div>
                 <label for="prenom">Prénom</label>
-                <input type="text" id="prenom" name="prenom" value="">
+                <input type="text" id="prenom" name="prenom" value="<?= htmlspecialchars($_POST['prenom'] ?? '') ?>">
             </div>
         </div>
 
         <div>
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="" placeholder="prenom.nom@example.com">
+            <input type="email" id="email" name="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" placeholder="prenom.nom@example.com">
         </div>
 
         <div>
             <label for="classe">Classe <span class="hint">(A1 par défaut)</span></label>
-            <input type="text" id="classe" name="classe" value="A1">
+            <input type="text" id="classe" name="classe" value="<?= htmlspecialchars($_POST['classe'] ?? 'A1') ?>">
         </div>
 
         <div class="form-actions">
