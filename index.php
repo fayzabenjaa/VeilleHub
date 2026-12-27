@@ -20,6 +20,18 @@ $categories = $requete->fetchAll();
 $requete = $pdo->query('select a.nom_prenom, p.note from apprenants as a left join presentations as p on a.id = p.apprenant_id order by note desc limit 3');
 $tob_apprenants = $requete->fetchAll();
 
+$requete = $pdo->query("
+    SELECT 
+        s.titre, 
+        s.difficulte, 
+        COUNT(p.sujet_id) AS nb_sujet
+    FROM sujets AS s
+    LEFT JOIN presentations AS p ON s.id = p.sujet_id
+    GROUP BY s.id, s.titre, s.difficulte
+    HAVING COUNT(p.sujet_id) = 0
+");
+
+$sujetPresentations = $requete->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -104,8 +116,17 @@ $tob_apprenants = $requete->fetchAll();
     <section class="card">
         <h2>Sujets jamais présentés</h2>
         <ul class="list">
-            <li><span>TypeScript : les bases</span><span class="badge badge-amber">Moyen</span></li>
-            <li><span>Accessibilité web</span><span class="badge badge-green">Facile</span></li>
+            <?php foreach ($sujetPresentations as $sujetPresentation) : ?>
+                <li><span><?= htmlspecialchars($sujetPresentation['titre']) ?></span>
+                <?php if ($sujetPresentation['difficulte'] == 1) : ?>
+                    <span class="badge badge-green">Facile</span>
+                <?php elseif ($sujetPresentation['difficulte'] == 2) : ?>
+                    <span class="badge badge-amber">Moyen</span>
+                <?php elseif ($sujetPresentation['difficulte'] == 3) : ?>
+                    <span class="badge badge-red">Difficile</span>
+                <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
         </ul>
     </section>
 
