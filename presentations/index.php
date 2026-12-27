@@ -3,7 +3,7 @@ require_once '../config/database.php';
 
 $requete = $pdo->query("select p.id, p.date_presentation, a.nom_prenom, s.titre, p.note, p.feedback from presentations as p 
 left join apprenants as a on a.id = p.apprenant_id 
-left join sujets as s on s.id = p.sujet_id;");
+left join sujets as s on s.id = p.sujet_id ORDER BY p.date_presentation DESC");
 
 $presentations = $requete->fetchAll();
 ?>
