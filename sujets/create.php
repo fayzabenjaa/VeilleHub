@@ -11,7 +11,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $formateur_id = $_POST['formateur_id'];
     $description = $_POST['description'];
 
-    $requete = $pdo->prepare("
+    if (empty($titre)) {
+        $erreur = "Le titre est obligatoire.";
+    }else {
+        $requete = $pdo->prepare("
     INSERT INTO sujets (titre, categorie, difficulte, formateur_id, description)
     VALUES (:titre, :categorie, :difficulte, :formateur_id, :description)");
 
@@ -26,6 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     header('Location: index.php');
     exit;
+
+    }
 }
 
 
@@ -65,19 +70,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <!-- Message d'erreur -->
-<div class="alert alert-error">
-    Merci de corriger les erreurs suivantes :
-    <ul>
-        <li>Le titre est obligatoire.</li>
-    </ul>
-</div>
+<?php if (isset($erreur)) : ?>
+    <div class="alert alert-error">
+        Merci de corriger les erreurs suivantes :
+        <ul>
+            <li><?= htmlspecialchars($erreur) ?></li>
+        </ul>
+    </div>
+<?php endif; ?>
 
 <!-- Formulaire -->
 <section class="card">
     <form class="form" method="post" action="" novalidate>
         <div>
             <label for="titre">Titre</label>
-            <input type="text" id="titre" name="titre" value="" placeholder="Ex. Docker pour les débutants">
+            <input type="text" id="titre" name="titre" value="<?= htmlspecialchars($_POST['titre'] ?? '') ?>" placeholder="Ex. Docker pour les débutants">
         </div>
 
         <div class="form-row">
