@@ -10,26 +10,39 @@ $requete = $pdo->query('select * from sujets;');
 $sujets = $requete->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     $apprenant_id = $_POST['apprenant_id'];
     $sujet_id = $_POST['sujet_id'];
     $date_presentation = $_POST['date_presentation'];
 
-    $requete = $pdo->prepare("
-    INSERT INTO presentations (apprenant_id, sujet_id, date_presentation)
-    VALUES (:apprenant_id, :sujet_id, :date_presentation)");
-
-    
+    $requete = $pdo->prepare('select COUNT(*) FROM presentations WHERE apprenant_id = :apprenant_id AND sujet_id = :sujet_id');
 
     $requete->execute([
-    ':apprenant_id' => $apprenant_id,
-    ':sujet_id' => $sujet_id,
-    ':date_presentation' => $date_presentation
+        ':apprenant_id' => $apprenant_id,
+        ':sujet_id' => $sujet_id
     ]);
 
-    header('Location: index.php');
-exit;
+    $existe = $requete->fetchColumn();
 
+    if ($existe > 0) {
+        $erreur = "Cet apprenant a déjà présenté ce sujet.";
+    } else {
 
+        $requete = $pdo->prepare("
+            INSERT INTO presentations 
+            (apprenant_id, sujet_id, date_presentation)
+            VALUES (:apprenant_id, :sujet_id, :date_presentation)
+        ");
+
+        $requete->execute([
+            ':apprenant_id' => $apprenant_id,
+            ':sujet_id' => $sujet_id,
+            ':date_presentation' => $date_presentation
+        ]);
+
+        header('Location: index.php');
+        exit;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -64,12 +77,14 @@ exit;
 </div>
 
 <!-- Message d'erreur -->
-<div class="alert alert-error">
-    Merci de corriger les erreurs suivantes :
-    <ul>
-        <li>Cet apprenant a déjà présenté ce sujet.</li>
-    </ul>
-</div>
+<?php if (isset($erreur)) : ?>
+    <div class="alert alert-error">
+        Merci de corriger les erreurs suivantes :
+        <ul>
+            <li><?= htmlspecialchars($erreur) ?></li>
+        </ul>
+    </div>
+<?php endif; ?>
 
 <!-- Formulaire -->
 <section class="card">
