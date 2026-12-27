@@ -32,6 +32,9 @@ $requete = $pdo->query("
 ");
 
 $sujetPresentations = $requete->fetchAll();
+
+$requete = $pdo->query('select a.nom_prenom, p.id from apprenants as a left join presentations as p on a.id = p.apprenant_id where p.id is null');
+$apprenantsNPs = $requete->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -133,7 +136,9 @@ $sujetPresentations = $requete->fetchAll();
     <section class="card">
         <h2>Apprenants sans présentation</h2>
         <ul class="list">
-            <li><span>Anas Bennani</span><span class="badge badge-red">0 présentation</span></li>
+            <?php foreach ($apprenantsNPs as $apprenantsNP) : ?>
+                <li><span><?= htmlspecialchars($apprenantsNP['nom_prenom']) ?></span><span class="badge badge-red">0 présentation</span></li>
+            <?php endforeach; ?>
         </ul>
     </section>
 </div>
